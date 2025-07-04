@@ -7,6 +7,7 @@
     </head>
     <body>
         <h1>My photos</h1>
+        <div class="images"></div>
         <?= include_once 'app'. DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'templates' . DIRECTORY_SEPARATOR . 'index.php';?>
     </body>
 </html>
