@@ -1,0 +1,13 @@
+form {
+    width: 280px;
+    height: 100px;
+    border: 2px solid black;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+#submit {
+    margin: 10px;
+    width: 228px;
+}
