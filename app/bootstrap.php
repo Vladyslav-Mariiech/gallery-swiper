@@ -1,14 +1,14 @@
 <?php
 
-include_once '..' . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'config.php';
+//include_once '..' . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'config.php';
 
-spl_autoload_register(function ($className){
-    $classPath = '../' . str_replace('\\', DIRECTORY_SEPARATOR, $className) . '.php';
-    if(file_exists($classPath)){
-        include_once $classPath;
+spl_autoload_register(function ($class){
+    $file = str_replace('\\' , '/', $class) . '.php';
+    if (file_exists($file)){
+        include_once  $file;
         return true;
     }
     return false;
 });
 
-\app\core\Route::init();
+new app\core\Route();

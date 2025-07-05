@@ -1,70 +1,60 @@
 <?php
+
 namespace app\core;
+
+use app\exceptions\HttpNotFoundException;
 
 class Route
 {
-    const DEFAULT_CONTROLLER = 'index';
-    const DEFAULT_ACTION = 'index';
 
-    /**
-     * Routing
-     * @return void
-     */
-    static public function init() : void
+    public function __construct()
     {
-        $controllerName = self::DEFAULT_CONTROLLER;
-        $actionName = self::DEFAULT_ACTION;
-        if(isset($_GET['controller'])){
-            $controllerName = strtolower($_GET['controller']);
+        try {
+            $this->init();
+        } catch (HttpNotFoundException $e) {
+            $this->notFound();
         }
-        if(isset($_GET['action'])){
-            $actionName = strtolower($_GET['action']);
-        }
-        $controllerClass = 'app\controllers\\' . ucfirst($controllerName) . 'Controller';
-        if(!class_exists($controllerClass)){
-            self::notFound();
-        }
-        $controller = new $controllerClass();
-        if(!method_exists($controller, $actionName)){
-            self::notFound();
-        }
-        $controller->$actionName();
     }
 
-    /**
-     * Generates a URL
-     * @param string $controller
-     * @param string $action
-     * @param array $params
-     * @return string
-     */
-    static public function url(string $controller = self::DEFAULT_CONTROLLER, string $action = self::DEFAULT_ACTION, array $params = []) : string
+    protected function init()
     {
-        $getParams = '';
-        foreach ($params as $param => $value){
-            $getParams .= $param . '=' . $value . '&';
+        $uri = $_SERVER['REQUEST_URI'];
+        $uriComponents = explode('/', $uri);
+        array_shift($uriComponents);
+        $controllerName = 'index';
+        $action = 'index';
+        if (!empty($uriComponents[0])){
+            $controllerName = strtolower($uriComponents[0]);
         }
-        return '/?controller=' . strtolower($controller) . '&action=' . strtolower($action) . '&' . $getParams;
+        if (!empty($uriComponents[1])){
+            $action = strtolower($uriComponents[1]);
+        }
+        $controllerClass = 'app' . DIRECTORY_SEPARATOR . 'controllers' . DIRECTORY_SEPARATOR . ucfirst($controllerName) . 'Controller';
+        if (!class_exists($controllerClass)){
+            throw new HttpNotFoundException();
+        }
+        $controller = new $controllerClass;
+        if (!method_exists($controller, $action)){
+            throw new HttpNotFoundException();
+        }
+        $controller->$action();
     }
 
-    /**
-     * Sends a 404 response and stops script execution
-     * @return never
-     */
-    static public function notFound() : never
+    static public function url(string $controller = 'index', string $action = 'index', array $params = []) : string
     {
-        http_response_code(404);
+        $url = '/' . strtolower($controller) . '/' . strtolower($action);
+
+        if (!empty($params)) {
+            $query = http_build_query($params);
+            $url .= '?' . $query;
+        }
+
+        return $url;
+    }
+
+    protected function NotFound()
+    {
+        Response::status(404);
         exit();
-    }
-
-    /**
-     * This function exits for redirect to another page
-     * @param string|null $url
-     * @return never
-     */
-    static public function redirect(string $url = null) : never
-    {
-        header('Location: ' . $url ?? '/');
-
     }
 }

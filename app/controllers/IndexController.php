@@ -1,29 +1,13 @@
 <?php
 
-
 namespace app\controllers;
 
-use app\core\View;
+use app\core\Response;
 
 class IndexController
 {
-    protected $view;
-
-    public function __construct()
+    public function index()
     {
-        $this->view = new View();
-    }
-
-    public function index(): void
-    {
-        $this->view->render('index_index', [
-            'title' => 'Home',
-        ]);
-    }
-    public function test()
-    {
-        $this->view->render('index_testN', [
-            'title' => 'TestPage',
-        ]);
+        Response::view();
     }
 }
