@@ -40,6 +40,18 @@ class Route
         $controller->$action();
     }
 
+    static public function url(string $controller = 'index', string $action = 'index', array $params = []) : string
+    {
+        $url = '/' . strtolower($controller) . '/' . strtolower($action);
+
+        if (!empty($params)) {
+            $query = http_build_query($params);
+            $url .= '?' . $query;
+        }
+
+        return $url;
+    }
+
     protected function NotFound()
     {
         Response::status(404);
