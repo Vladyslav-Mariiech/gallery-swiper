@@ -1,0 +1,6 @@
+/vendor/
+/.idea/
+.env
+*.log
+/node_modules/
+.phpunit.result.cache

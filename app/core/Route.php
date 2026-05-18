@@ -29,7 +29,7 @@ class Route
         if (!empty($uriComponents[1])){
             $action = strtolower($uriComponents[1]);
         }
-        $controllerClass = 'app' . DIRECTORY_SEPARATOR . 'controllers' . DIRECTORY_SEPARATOR . ucfirst($controllerName) . 'Controller';
+        $controllerClass = 'app\\controllers\\' . ucfirst($controllerName) . 'Controller';
         if (!class_exists($controllerClass)){
             throw new HttpNotFoundException();
         }
@@ -38,19 +38,9 @@ class Route
             throw new HttpNotFoundException();
         }
         $controller->$action();
+        var_dump($_SERVER['REQUEST_URI']);
     }
 
-    static public function url(string $controller = 'index', string $action = 'index', array $params = []) : string
-    {
-        $url = '/' . strtolower($controller) . '/' . strtolower($action);
-
-        if (!empty($params)) {
-            $query = http_build_query($params);
-            $url .= '?' . $query;
-        }
-
-        return $url;
-    }
 
     protected function NotFound()
     {
